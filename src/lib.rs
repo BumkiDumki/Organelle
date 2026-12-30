@@ -145,7 +145,7 @@ pub fn decode(code: &str) -> Result<String, TranslationError> {
     while i < words.len() {
         match words[i].as_str() {
             "ves" => i += 1,
-            "end" if wrapped_in_vac && i == words.len() - 1 => { i += 1; break; }
+            "end" if wrapped_in_vac && i == words.len() - 1 => break,
             "end" => return Err(TranslationError::new(format!("Unexpected 'end' at token {}.", i + 1))),
             "nuc" => {
                 saw_compartment = true; i += 1;
