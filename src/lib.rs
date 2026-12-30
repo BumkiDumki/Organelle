@@ -77,8 +77,12 @@ fn encode_number_or_expression(input: &str) -> Result<Vec<String>, TranslationEr
             }
         }
 
-        // Three dots mark a repeating decimal, represented by one repeat token.
+        // Three dots mark a repeating decimal. Collapse a repeated final digit
+        // (for example, 0.333... becomes 0.3 followed by the repeat token).
         if c == '.' && chars.get(i + 1) == Some(&'.') && chars.get(i + 2) == Some(&'.') {
+            while out.len() >= 2 && out[out.len() - 1] == out[out.len() - 2] {
+                out.pop();
+            }
             out.push("tgca".to_string());
             i += 3;
             continue;
