@@ -62,14 +62,19 @@ fn encode_number_or_expression(input: &str) -> Result<Vec<String>, TranslationEr
         let c = chars[i];
 
         // The guide's compact power notation is ×10^ followed by the exponent.
-        if (c == '×' || c == '*' || c == 'x' || c == 'X')
-            && chars.get(i + 1) == Some(&'1')
-            && chars.get(i + 2) == Some(&'0')
-            && chars.get(i + 3) == Some(&'^')
-        {
-            out.push("atgc".to_string());
-            i += 4;
-            continue;
+        if c == '×' || c == '*' || c == 'x' || c == 'X' {
+            let mut next = i + 1;
+            while chars.get(next).is_some_and(|ch| ch.is_whitespace()) {
+                next += 1;
+            }
+            if chars.get(next) == Some(&'1')
+                && chars.get(next + 1) == Some(&'0')
+                && chars.get(next + 2) == Some(&'^')
+            {
+                out.push("atgc".to_string());
+                i = next + 3;
+                continue;
+            }
         }
 
         // Three dots mark a repeating decimal, represented by one repeat token.
