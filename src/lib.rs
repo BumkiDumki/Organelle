@@ -54,27 +54,67 @@ fn encode_nuc(text: &str) -> Result<String, TranslationError> {
 }
 
 fn encode_number_or_expression(input: &str) -> Result<Vec<String>, TranslationError> {
-    let mut out = Vec::new();
     let chars: Vec<char> = input.chars().collect();
+    let mut out = Vec::new();
     let mut i = 0;
+
     while i < chars.len() {
         let c = chars[i];
+
+        // The guide's compact power notation is ×10^ followed by the exponent.
+        if (c == '×' || c == '*' || c == 'x' || c == 'X')
+            && chars.get(i + 1) == Some(&'1')
+            && chars.get(i + 2) == Some(&'0')
+            && chars.get(i + 3) == Some(&'^')
+        {
+            out.push("atgc".to_string());
+            i += 4;
+            continue;
+        }
+
+        // Three dots mark a repeating decimal, represented by one repeat token.
+        if c == '.' && chars.get(i + 1) == Some(&'.') && chars.get(i + 2) == Some(&'.') {
+            out.push("tgca".to_string());
+            i += 3;
+            continue;
+        }
+
         if c.is_ascii_digit() || c == '.' {
             out.push(mit_encode(c).unwrap().to_string());
             i += 1;
         } else if c == '-' {
-            // A minus immediately before a number at the start or after an operator is a sign.
-            let unary = i == 0 || matches!(chars[i - 1], '+' | '-' | '*' | '/' | '=' | '^');
+            let unary = i == 0 || matches!(chars[i - 1], '+' | '-' | '*' | '/' | '=' | '^' | '×');
             out.push(if unary { "tctc" } else { "suba" }.to_string());
             i += 1;
-        } else if c == '+' { out.push("adda".into()); i += 1; }
-        else if c == '*' || c == 'x' || c == 'X' || c == '×' { out.push("mula".into()); i += 1; }
-        else if c == '/' || c == '÷' { out.push("diva".into()); i += 1; }
-        else if c == '=' { out.push("eqla".into()); i += 1; }
-        else if c == '^' { out.push("atgc".into()); i += 1; }
-        else if c == '~' { out.push("tgca".into()); i += 1; }
-        else if c.is_whitespace() { i += 1; }
-        else { return Err(TranslationError::new(format!("Unsupported math character {c:?}."))); }
+        } else if c == '+' {
+            out.push("adda".into());
+            i += 1;
+        } else if c == '*' || c == 'x' || c == 'X' || c == '×' {
+            out.push("mula".into());
+            i += 1;
+        } else if c == '/' {
+            let fraction = i > 0
+                && chars[i - 1].is_ascii_digit()
+                && chars.get(i + 1).is_some_and(|next| next.is_ascii_digit());
+            out.push(if fraction { "tgcg" } else { "diva" }.into());
+            i += 1;
+        } else if c == '÷' {
+            out.push("diva".into());
+            i += 1;
+        } else if c == '=' {
+            out.push("eqla".into());
+            i += 1;
+        } else if c == '^' {
+            out.push("atgc".into());
+            i += 1;
+        } else if c == '~' {
+            out.push("tgca".into());
+            i += 1;
+        } else if c.is_whitespace() {
+            i += 1;
+        } else {
+            return Err(TranslationError::new(format!("Unsupported math character {c:?}.")));
+        }
     }
     Ok(out)
 }
@@ -127,8 +167,10 @@ pub fn encode(input: &str) -> Result<String, TranslationError> {
     flush_text(&mut text, &mut compartments)?;
     flush_math(&mut math, &mut compartments)?;
 
+    let is_equation = input.contains('=');
     Ok(match compartments.len() {
         0 => String::new(),
+        1 if is_equation => format!("vac {} end", compartments.remove(0)),
         1 => compartments.remove(0),
         _ => format!("vac {} end", compartments.join(" ves ")),
     })
