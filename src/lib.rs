@@ -140,9 +140,12 @@ pub fn decode(code: &str) -> Result<String, TranslationError> {
     let mut output = Vec::new();
     let mut i = 0;
     let mut saw_compartment = false;
+    let wrapped_in_vac = words.first().map(String::as_str) == Some("vac");
+    if wrapped_in_vac { i += 1; }
     while i < words.len() {
         match words[i].as_str() {
-            "vac" | "ves" => i += 1,
+            "ves" => i += 1,
+            "end" if wrapped_in_vac && i == words.len() - 1 => { i += 1; break; }
             "end" => return Err(TranslationError::new(format!("Unexpected 'end' at token {}.", i + 1))),
             "nuc" => {
                 saw_compartment = true; i += 1;
