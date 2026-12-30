@@ -2,10 +2,10 @@ use std::{env, fs, io::{self, Write}, process::ExitCode};
 use organelle::{translate, encode, decode};
 
 fn main() -> ExitCode {
-    let mut args = env::args().skip(1);
+    let args = env::args().skip(1);
     let mut mode = "auto";
     let mut path = None;
-    while let Some(arg) = args.next() {
+    for arg in args {
         match arg.as_str() {
             "-e" | "--encode" => mode = "encode",
             "-d" | "--decode" => mode = "decode",
