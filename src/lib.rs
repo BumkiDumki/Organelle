@@ -212,4 +212,48 @@ mod tests {
         assert!(decode("nuc xyz end").is_err());
         assert!(decode("mit xxxx end").is_err());
     }
+
+    #[test]
+    fn guide_negative_decimal_and_fraction_examples() {
+        assert_eq!(encode("-75").unwrap(), "mit tctc gcgc ctct end");
+        assert_eq!(encode("3.14159").unwrap(), "mit agag tata atat cgcg atat ctct gtgt end");
+        assert_eq!(encode("1/2").unwrap(), "mit atat tgcg acac end");
+        assert_eq!(encode("3/4").unwrap(), "mit agag tgcg cgcg end");
+    }
+
+    #[test]
+    fn guide_vacuole_record_example() {
+        assert_eq!(
+            encode("SCORE 98.5").unwrap(),
+            "vac nuc gat atg ctc gac acc end ves mit gtgt caca tata ctct end end"
+        );
+    }
+
+    #[test]
+    fn guide_vacuole_equation_example() {
+        assert_eq!(
+            encode("1/2 + 1/2 = 1").unwrap(),
+            "vac mit atat tgcg acac adda atat tgcg acac eqla atat end end"
+        );
+    }
+
+    #[test]
+    fn guide_repeating_decimal_example() {
+        assert_eq!(encode("0.333...").unwrap(), "mit tatt tata agag tgca end");
+    }
+
+    #[test]
+    fn guide_power_example() {
+        assert_eq!(encode("5 × 10^24").unwrap(), "mit ctct atgc acac cgcg end");
+    }
+
+    #[test]
+    fn guide_decodes_fraction_and_equation_examples() {
+        assert_eq!(decode("mit atat tgcg acac end").unwrap(), "1/2");
+        assert_eq!(
+            decode("vac mit atat tgcg acac adda atat tgcg acac eqla atat end end").unwrap(),
+            "1/2+1/2=1"
+        );
+    }
+
 }
