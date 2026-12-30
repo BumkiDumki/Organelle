@@ -1,0 +1,14 @@
+[package]
+name = "organelle"
+version = "0.1.0"
+edition = "2021"
+description = "A bidirectional translator for the Organelle language"
+license = "MIT"
+
+[lib]
+name = "organelle"
+path = "src/lib.rs"
+
+[[bin]]
+name = "organelle"
+path = "src/main.rs"
